@@ -9,7 +9,7 @@ import {
   retirerDuPanier,
   nombreArticles,
   totalPanier,
-  changerQuantite,    // ← seulement si tu l'as ajoutée à panier.ts
+  changerQuantite,   
 } from "./panier";
 
 
@@ -46,18 +46,15 @@ boutonMoins.addEventListener("click", () => {
 });
 
 li.append(texte, boutonMoins, boutonPlus, boutonRetirer);
-return li;   // ← OUBLIÉ dans ton code
+  return li;  
 }
+
 function afficherPanier(): void {
-  if (panier.length === 0) {
-    const message = document.createElement("li");
-    message.className = "panier-vide";
-    message.textContent = "Votre panier est vide";
-    listePanier.replaceChildren(message);
-  } else {
-    const lignes = panier.map(creerLignePanier);
-    listePanier.replaceChildren(...lignes);
-  }
+  const vide = panier.length === 0;
+  messageVide.hidden = !vide;
+  boutonVider.disabled = vide;
+
+  listePanier.replaceChildren(...panier.map(creerLignePanier));
 
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
@@ -65,12 +62,14 @@ function afficherPanier(): void {
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
+  
   if (element === null) {
     throw new Error(`Élément ${selecteur} introuvable : vérifiez index.html.`);
   }
   return element;
 }
-
+const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 const zoneCatalogue   = trouver<HTMLDivElement>("#catalogue");
 const listePanier     = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal       = trouver<HTMLElement>("#total");
@@ -94,7 +93,7 @@ function creerCarte(produit: Produit): HTMLElement {
   if (produit.stock === 0) {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
-    // ⚠️ Pas d'addEventListener ici : un bouton disabled ne déclenche pas le clic
+    
   } else {
     bouton.textContent = "Ajouter au panier";
     bouton.addEventListener("click", () => {
@@ -131,13 +130,18 @@ function afficherCatalogue(): void {
   }
 }
 
-
+boutonVider.addEventListener("click", () => {
+  if (confirm("Voulez-vous vraiment vider le panier ?")) {
+    panier = [];
+    afficherPanier();
+  }
+});
 
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
 
 
-// À la fin de main.ts :
+
 afficherCatalogue();
-afficherPanier();   // ← initialise l'affichage du panier vide
+afficherPanier();  
