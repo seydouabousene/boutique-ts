@@ -1,46 +1,65 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mini-boutique-ts</title>
-  </head>
-  <body>
-    <header class="entete">
-      <h1>Mini-boutique</h1>
-      <p>Panier : <span id="compteur">0</span> article(s)</p>
-    </header>
-    <main class="page">
-      <section>
-        <div class="filtres">
-          <input type="search" id="recherche" placeholder="Rechercher un produit" />
-          <select id="filtre-categorie">
-            <option value="toutes">Toutes</option>
-            <option value="vetements">Vêtements</option>
-            <option value="chaussures">Chaussures</option>
-            <option value="accessoires">Accessoires</option>
-            <option value="maison">Maison</option>
-          </select>
-          <select id="tri">
-            <option value="aucun">Ordre du catalogue</option>
-            <option value="prix-croissant">Prix croissant</option>
-            <option value="prix-decroissant">Prix décroissant</option>
-            <option value="nom">Nom (A à Z)</option>
-          </select>
-        </div>
-        <div id="catalogue" class="grille"></div>
-      </section>
 
-      <aside class="panier">
-        <h2>Mon panier</h2>
-        <ul id="lignes-panier"></ul>
-        <p id="panier-vide">Votre panier est vide.</p>
-        <button id="vider-panier" type="button">Vider le panier</button>
-        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
-      </aside>
-    </main>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mini-boutique-ts</title>
+</head>
 
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<body>
+  <header class="entete">
+    <h1>Mini-boutique</h1>
+    <p>Panier : <span id="compteur">0</span> article(s)</p>
+  </header>
+  <main class="page">
+    <section>
+      <div class="filtres">
+        <input type="search" id="recherche" placeholder="Rechercher un produit" />
+        <select id="filtre-categorie">
+          <option value="toutes">Toutes</option>
+          <option value="vetements">Vêtements</option>
+          <option value="chaussures">Chaussures</option>
+          <option value="accessoires">Accessoires</option>
+          <option value="maison">Maison</option>
+        </select>
+        <select id="tri">
+          <option value="aucun">Ordre du catalogue</option>
+          <option value="prix-croissant">Prix croissant</option>
+          <option value="prix-decroissant">Prix décroissant</option>
+          <option value="nom">Nom (A à Z)</option>
+        </select>
+      </div>
+      <div id="catalogue" class="grille"></div>
+    </section>
+
+    <aside class="panier">
+      <h2>Mon panier</h2>
+      <ul id="lignes-panier"></ul>
+      <p id="panier-vide">Votre panier est vide.</p>
+      <button id="vider-panier" type="button">Vider le panier</button>
+      <form id="form-promo">
+        <label for="code-promo">Code promo</label>
+        <input type="text" id="code-promo" autocomplete="off" />
+        <button type="submit">Appliquer</button>
+      </form>
+      <p id="message-promo"></p>
+
+      <dl class="resume">
+        <dt>Sous-total</dt>
+        <dd id="sous-total">0 F CFA</dd>
+        <dt>Remise</dt>
+        <dd id="remise">0 F CFA</dd>
+        <dt>Livraison</dt>
+        <dd id="livraison">0 F CFA</dd>
+        <dt>Total</dt>
+        <dd><strong id="total">0 F CFA</strong></dd>
+      </dl>
+    </aside>
+  </main>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
 </html>

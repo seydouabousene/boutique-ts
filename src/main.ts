@@ -5,13 +5,15 @@ import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier,
   changerQuantite,
   quantiteDans,
+  resumeCommande,
+  codeValide,
 } from "./panier";
 import "./style.css";
 
 let panier: LignePanier[] = [];
+let codeApplique = "";
 let triActuel: Tri = "aucun";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -23,15 +25,21 @@ function trouver<T extends HTMLElement>(selecteur: string): T {
   return element;
 }
 
-const messageVide     = trouver<HTMLParagraphElement>("#panier-vide");
-const boutonVider     = trouver<HTMLButtonElement>("#vider-panier");
-const zoneCatalogue   = trouver<HTMLDivElement>("#catalogue");
-const listePanier     = trouver<HTMLUListElement>("#lignes-panier");
-const zoneTotal       = trouver<HTMLElement>("#total");
-const compteur        = trouver<HTMLSpanElement>("#compteur");
-const champRecherche  = trouver<HTMLInputElement>("#recherche");
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champPromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
+const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
+const listePanier = trouver<HTMLUListElement>("#lignes-panier");
+const zoneTotal = trouver<HTMLElement>("#total");
+const compteur = trouver<HTMLSpanElement>("#compteur");
+const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
-const choixTri        = trouver<HTMLSelectElement>("#tri");
+const choixTri = trouver<HTMLSelectElement>("#tri");
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
@@ -78,9 +86,13 @@ function afficherPanier(): void {
 
   listePanier.replaceChildren(...panier.map(creerLignePanier));
 
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
-  compteur.textContent = String(nombreArticles(panier));
-
+  const resume = resumeCommande(panier, codeApplique);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+  resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+   zoneLivraison.textContent =
+    resume.livraison === 0 && !vide ? "Offerte" : formatPrix(resume.livraison);
   afficherCatalogue();
 }
 
@@ -153,8 +165,23 @@ function afficherCatalogue(): void {
 boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
     panier = [];
+    codeApplique = "";
+    champPromo.value = "";
+    messagePromo.textContent = "";
     afficherPanier();
   }
+});
+
+formPromo.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+  if (codeValide(champPromo.value)) {
+    codeApplique = champPromo.value;
+    messagePromo.textContent = "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    codeApplique = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+  afficherPanier();
 });
 
 champRecherche.addEventListener("input", afficherCatalogue);
