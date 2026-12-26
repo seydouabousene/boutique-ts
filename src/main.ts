@@ -1,5 +1,5 @@
 import type { LignePanier, Produit, Tri } from "./types";
-import { formatPrix, estTri, trierProduits } from "./outils";
+import { formatPrix, estTri, trierProduits, panierVersTexte, texteVersPanier } from "./outils";
 import { catalogue } from "./catalogue";
 import {
   ajouterAuPanier,
@@ -12,7 +12,12 @@ import {
 } from "./panier";
 import "./style.css";
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem(CLE_PANIER),
+  catalogue
+);
 let codeApplique = "";
 let triActuel: Tri = "aucun";
 
@@ -90,9 +95,16 @@ function afficherPanier(): void {
   zoneSousTotal.textContent = formatPrix(resume.sousTotal);
   zoneRemise.textContent = formatPrix(resume.remise);
   zoneLivraison.textContent =
-  resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
-   zoneLivraison.textContent =
     resume.livraison === 0 && !vide ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
+  compteur.textContent = String(nombreArticles(panier));
+
+  try {
+    localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+  } catch {
+    // stockage indisponible : on ignore
+  }
+
   afficherCatalogue();
 }
 
