@@ -1,27 +1,63 @@
-
-
-import type { LignePanier } from "./types";
-import type { Produit } from "./types";
+import type { LignePanier, Produit, Tri } from "./types";
+import { formatPrix, estTri, trierProduits } from "./outils";
 import { catalogue } from "./catalogue";
-import { formatPrix } from "./outils";
-import "./style.css";
 import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
   totalPanier,
-  changerQuantite,   
-  quantiteDans
+  changerQuantite,
+  quantiteDans,
 } from "./panier";
-
+import "./style.css";
 
 let panier: LignePanier[] = [];
+let triActuel: Tri = "aucun";
+
+function trouver<T extends HTMLElement>(selecteur: string): T {
+  const element = document.querySelector<T>(selecteur);
+
+  if (element === null) {
+    throw new Error(`Élément ${selecteur} introuvable : vérifiez index.html.`);
+  }
+  return element;
+}
+
+const messageVide     = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider     = trouver<HTMLButtonElement>("#vider-panier");
+const zoneCatalogue   = trouver<HTMLDivElement>("#catalogue");
+const listePanier     = trouver<HTMLUListElement>("#lignes-panier");
+const zoneTotal       = trouver<HTMLElement>("#total");
+const compteur        = trouver<HTMLSpanElement>("#compteur");
+const champRecherche  = trouver<HTMLInputElement>("#recherche");
+const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const choixTri        = trouver<HTMLSelectElement>("#tri");
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "ligne-panier";
 
   const texte = document.createElement("span");
-  texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+  texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(
+    ligne.produit.prix * ligne.quantite
+  )}`;
+
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "−";
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+  });
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+  });
 
   const boutonRetirer = document.createElement("button");
   boutonRetirer.type = "button";
@@ -31,24 +67,8 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherPanier();
   });
 
- const boutonPlus = document.createElement("button");
-boutonPlus.type = "button";
-boutonPlus.textContent = "+";
-boutonPlus.addEventListener("click", () => {
-  panier = changerQuantite(panier, ligne.produit.id, +1);
-  afficherPanier();
-});
-
-const boutonMoins = document.createElement("button");
-boutonMoins.type = "button";
-boutonMoins.textContent = "−";
-boutonMoins.addEventListener("click", () => {
-  panier = changerQuantite(panier, ligne.produit.id, -1);
-  afficherPanier();
-});
-
-li.append(texte, boutonMoins, boutonPlus, boutonRetirer);
-  return li;  
+  li.append(texte, boutonMoins, boutonPlus, boutonRetirer);
+  return li;
 }
 
 function afficherPanier(): void {
@@ -63,23 +83,6 @@ function afficherPanier(): void {
 
   afficherCatalogue();
 }
-
-function trouver<T extends HTMLElement>(selecteur: string): T {
-  const element = document.querySelector<T>(selecteur);
-  
-  if (element === null) {
-    throw new Error(`Élément ${selecteur} introuvable : vérifiez index.html.`);
-  }
-  return element;
-}
-const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
-const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
-const zoneCatalogue   = trouver<HTMLDivElement>("#catalogue");
-const listePanier     = trouver<HTMLUListElement>("#lignes-panier");
-const zoneTotal       = trouver<HTMLElement>("#total");
-const compteur        = trouver<HTMLSpanElement>("#compteur");
-const champRecherche  = trouver<HTMLInputElement>("#recherche");
-const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -126,11 +129,12 @@ function produitsAffiches(): Produit[] {
   const texte = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
 
-  return catalogue.filter(
+  const filtres = catalogue.filter(
     (p) =>
       (categorie === "toutes" || p.categorie === categorie) &&
       p.nom.toLowerCase().includes(texte)
   );
+  return trierProduits(filtres, triActuel);
 }
 
 function afficherCatalogue(): void {
@@ -156,7 +160,11 @@ boutonVider.addEventListener("click", () => {
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
-
-
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    triActuel = choixTri.value;
+    afficherCatalogue();
+  }
+});
 
 afficherPanier();
