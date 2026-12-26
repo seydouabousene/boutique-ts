@@ -73,12 +73,12 @@ export function totalPanier(panier: LignePanier[]): number {
 export function changerQuantite(
   panier: LignePanier[],
   idProduit: number,
-  delta: number
+  ecart: number
 ): LignePanier[] {
   return panier
     .map((ligne) => {
       if (ligne.produit.id !== idProduit) return ligne;
-      const nouvelle = ligne.quantite + delta;
+      const nouvelle = ligne.quantite + ecart;
       // on ne dépasse jamais le stock
       return { ...ligne, quantite: Math.min(nouvelle, ligne.produit.stock) };
     })
