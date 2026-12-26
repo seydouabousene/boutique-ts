@@ -6,10 +6,22 @@ import type { LignePanier, Produit } from "./types";
  * - S'il y est déjà : augmente sa quantité de 1.
  * Ne modifie pas le panier reçu : renvoie un NOUVEAU panier.
  */
+
+
+
+export function quantiteDans(panier: LignePanier[], idProduit: number): number {
+  return panier.find((ligne) => ligne.produit.id === idProduit)?.quantite ?? 0;
+}
+
+
 export function ajouterAuPanier(
+  
   panier: LignePanier[],
   produit: Produit
 ): LignePanier[] {
+  if (quantiteDans(panier, produit.id) >= produit.stock) {
+  return panier; // stock atteint : aucun changement
+}
   // 1. Le produit est-il déjà dans le panier ?
   const produitPresent = panier.some(
     (ligne) => ligne.produit.id === produit.id
